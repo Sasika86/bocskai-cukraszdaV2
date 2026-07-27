@@ -1,0 +1,125 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  html {
+    scroll-behavior: smooth;
+  }
+  body {
+    @apply bg-warm-white text-chocolate font-body antialiased;
+  }
+  /*
+   * Root cause of the circular-dependency build error: Tailwind auto-generates
+   * a `.font-display` utility class from `fontFamily.display` in
+   * tailwind.config.ts. This rule used to ALSO define a custom `.font-display`
+   * class via `@apply font-display ...` — applying the utility to a selector
+   * of the exact same name, which Tailwind can't resolve (self-reference).
+   * Fix: only target the actual heading elements here. Non-heading elements
+   * that want the same bold/tracked treatment now apply `font-display
+   * font-bold tracking-wide` directly as plain utility classes in their own
+   * markup (see Header logo, Footer wordmark, price displays, etc.) — that's
+   * safe because it's not redefining a class named `.font-display`.
+   */
+  h1,
+  h2,
+  h3 {
+    @apply font-display font-bold tracking-wide;
+  }
+  ::selection {
+    @apply bg-copper text-warm-white;
+  }
+  :focus-visible {
+    outline: 2px solid #b8703f;
+    outline-offset: 3px;
+  }
+}
+
+@layer components {
+  .eyebrow {
+    @apply text-xs tracking-[0.2em] uppercase font-semibold text-copper;
+  }
+  .btn {
+    @apply relative inline-flex items-center gap-2 px-8 py-4 text-[13px] font-semibold tracking-[0.02em] rounded-[2px] transition-all duration-500 ease-signature overflow-hidden;
+  }
+  .btn-primary {
+    @apply bg-warm-white text-espresso hover:bg-copper hover:text-warm-white hover:-translate-y-[3px] hover:shadow-[0_14px_30px_-10px_rgba(184,112,63,0.55)];
+  }
+  .btn-dark {
+    @apply bg-espresso text-warm-white hover:bg-burgundy hover:-translate-y-[3px] hover:shadow-[0_14px_30px_-10px_rgba(36,24,18,0.5)];
+  }
+  .btn-ghost {
+    @apply border border-white/40 text-warm-white hover:border-white hover:-translate-y-[3px] hover:bg-white/[0.06];
+  }
+  .btn-outline-dark {
+    @apply border border-chocolate/25 text-chocolate hover:border-chocolate hover:-translate-y-[3px] hover:bg-chocolate/[0.03];
+  }
+  .container-xl {
+    @apply max-w-container mx-auto px-6 md:px-14;
+  }
+
+  /* placeholder "photography" panels — swap for real images via next/image.
+     A subtle inner vignette + grain gives even the color-block placeholders
+     enough depth to read as intentional, editorial composition rather than
+     flat color. */
+  .ph-noise {
+    position: relative;
+    isolation: isolate;
+  }
+  .ph-noise::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    opacity: 0.14;
+    mix-blend-mode: overlay;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='120' height='120'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+    pointer-events: none;
+  }
+  .ph-noise::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    box-shadow: inset 0 0 90px rgba(0, 0, 0, 0.28);
+    pointer-events: none;
+  }
+  .ph-dobos { background: linear-gradient(160deg, #6b4326 0%, #432b17 55%, #2a1a0f 100%); }
+  .ph-eszterhazy { background: linear-gradient(160deg, #c9a86a 0%, #8f6b3a 60%, #5b3f20 100%); }
+  .ph-rakoczi { background: linear-gradient(160deg, #b8783f 0%, #8a5729 55%, #5c3a1c 100%); }
+  .ph-icecream { background: linear-gradient(160deg, #e8d9bd 0%, #c9a978 55%, #8f6b3a 100%); }
+  .ph-coffee { background: linear-gradient(160deg, #4a3323 0%, #2c1c12 60%, #1a100a 100%); }
+  .ph-family { background: linear-gradient(160deg, #d9c39a 0%, #a9825a 55%, #6f4d2c 100%); }
+  .ph-wedding { background: linear-gradient(160deg, #f2e8d6 0%, #d8c39e 55%, #a9825a 100%); }
+  .ph-birthday { background: linear-gradient(160deg, #e3b48a 0%, #b8703f 55%, #7a4a26 100%); }
+  .ph-hands { background: linear-gradient(160deg, #7a5a38 0%, #4a3222 60%, #2a1c12 100%); }
+  .ph-ingredients { background: linear-gradient(160deg, #e9dcc0 0%, #c7ad81 55%, #8f6b3a 100%); }
+  .ph-gallery1 { background: linear-gradient(160deg, #c98a52 0%, #7a4a26 100%); }
+  .ph-gallery2 { background: linear-gradient(160deg, #e8d9bd 0%, #a9825a 100%); }
+  .ph-gallery3 { background: linear-gradient(160deg, #5c1a24 0%, #2c0c11 100%); }
+  .ph-gallery4 { background: linear-gradient(160deg, #8f6b3a 0%, #33231a 100%); }
+  .ph-gallery5 { background: linear-gradient(160deg, #dcc9a4 0%, #8f6b3a 100%); }
+  .ph-gallery6 { background: linear-gradient(160deg, #b8703f 0%, #5c1a24 100%); }
+}
+
+@layer utilities {
+  /*
+   * Pure-CSS word reveal for above-the-fold headlines (Hero, PageHero).
+   * Deliberately NOT implemented with Framer Motion's whileInView/animate —
+   * this guarantees the animation runs the instant the element paints,
+   * with zero dependency on IntersectionObserver timing, React mount order,
+   * or interaction with a parent's scroll-linked motion values. A CSS
+   * @keyframes animation with animation-fill-mode: both always starts at
+   * its "from" state and always ends at its "to" state — it cannot get
+   * stuck hidden the way a JS-observer-gated animation can.
+   */
+  @keyframes word-reveal-in {
+    from {
+      transform: translateY(110%);
+    }
+    to {
+      transform: translateY(0%);
+    }
+  }
+  .animate-word-reveal {
+    animation: word-reveal-in 0.9s cubic-bezier(0.22, 1, 0.36, 1) both;
+  }
+}
